@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------------------
+   ZYROX palette from the official colour sheet, as CSS variables (RGB
+   triplets so Tailwind's /opacity modifiers keep working).
+   Change a value once here and every screen follows.
+   --------------------------------------------------------------------------- */
+:root {
+  --z-base: 0 8 23;
+  --z-sidebar: 0 12 34;
+  --z-panel: 0 14 44;
+  --z-elevated: 0 22 61;
+  --z-active: 0 32 94;
+  --z-line: 11 47 102;
+  --z-glow: 26 140 255;
+
+  --z-blue: 30 144 255;
+  --z-bluelight: 46 168 255;
+  --z-cyan: 2 198 254;
+  --z-purple: 146 77 249;
+  --z-purplelight: 190 156 254;
+
+  --z-success: 34 224 122;
+  --z-teal: 1 249 198;
+  --z-danger: 254 43 79;
+  --z-warning: 250 173 66;
+  --z-info: 0 193 255;
+
+  --z-ink: 255 255 255;
+  --z-body: 180 200 230;
+  --z-muted: 111 139 181;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    @apply bg-z-base text-z-body font-sans antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'tnum';
+    background-image:
+      radial-gradient(120% 90% at 72% -18%, rgba(7, 48, 110, 0.33) 0%, rgba(0, 8, 23, 0) 62%),
+      radial-gradient(90% 60% at 0% 100%, rgba(2, 198, 254, 0.05) 0%, rgba(0, 8, 23, 0) 55%);
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgba(30, 144, 255, 0.35);
+    color: #fff;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(11, 47, 102, 0.9) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: rgba(11, 47, 102, 0.9);
+    border-radius: 999px;
+  }
+}
+
+@layer components {
+  /* Card surface: the #00132f -> #000c25 gradient from the palette sheet */
+  .panel {
+    @apply rounded-[14px] border border-z-line/70 bg-panel-grad shadow-card;
+  }
+
+  .panel-pad {
+    @apply p-4;
+  }
+
+  .field {
+    @apply flex h-11 items-center gap-2 rounded-[10px] border border-z-line/70 bg-[#001a42]/60 px-3
+      text-[13.5px] text-z-ink transition-colors;
+  }
+
+  .field:hover {
+    @apply border-z-line;
+  }
+
+  .field:focus-within {
+    @apply border-z-glow/70 shadow-glow-soft;
+  }
+
+  /* Native select styled to match the design's dropdown fields */
+  .select {
+    @apply h-11 w-full cursor-pointer appearance-none rounded-[10px] border border-z-line/70 bg-[#001a42]/60
+      px-3 pr-9 text-[13.5px] text-z-ink outline-none transition-colors;
+  }
+
+  .select:hover {
+    @apply border-z-line;
+  }
+
+  .select:focus {
+    @apply border-z-glow/70 shadow-glow-soft;
+  }
+
+  .select option {
+    background-color: #00112c;
+    color: #ffffff;
+  }
+
+  .btn-primary {
+    @apply inline-flex h-11 items-center justify-center gap-2 rounded-[10px] bg-cta-grad px-5
+      text-[13.5px] font-semibold text-white shadow-glow-blue transition
+      hover:brightness-110 active:brightness-95;
+  }
+
+  .btn-ghost {
+    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-[8px] border border-z-line/70
+      bg-[#001a42]/50 px-3 text-[12.5px] font-medium text-z-body transition-colors
+      hover:border-z-glow/60 hover:text-white;
+  }
+
+  .badge {
+    @apply inline-flex h-[26px] items-center gap-1.5 rounded-full border pl-1.5 pr-2.5
+      text-[12.5px] font-medium leading-none;
+  }
+}

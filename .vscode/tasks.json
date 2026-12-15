@@ -1,0 +1,57 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ZYROX: install web dependencies",
+      "detail": "Run once before the first launch (npm install in frontend/)",
+      "type": "shell",
+      "command": "npm install",
+      "windows": { "command": "cmd /c npm.cmd install" },
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "problemMatcher": []
+    },
+    {
+      "label": "ZYROX: start API",
+      "detail": "FastAPI on http://127.0.0.1:8000 (creates the venv, migrates and seeds on first run)",
+      "type": "shell",
+      "command": "./run-api.sh",
+      "windows": { "command": "cmd /c run-api.bat" },
+      "options": { "cwd": "${workspaceFolder}/backend" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "ZYROX: start web",
+      "detail": "Vite dev server on http://127.0.0.1:5173",
+      "type": "shell",
+      "command": "npm run dev",
+      "windows": { "command": "cmd /c npm.cmd run dev" },
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "ZYROX: open Reports & Logs",
+      "detail": "Waits until both servers answer, then opens the page in your browser",
+      "type": "shell",
+      "command": "node scripts/open-preview.mjs",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "ZYROX: run Reports & Logs",
+      "detail": "Starts the API and the web server, then opens the page once both are ready",
+      "dependsOrder": "parallel",
+      "dependsOn": ["ZYROX: start API", "ZYROX: start web", "ZYROX: open Reports & Logs"],
+      "problemMatcher": []
+    },
+    {
+      "label": "ZYROX: check both servers are up",
+      "detail": "Readiness check only, no browser (exit code 0 = both up)",
+      "type": "shell",
+      "command": "node scripts/open-preview.mjs --check",
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    }
+  ]
+}
