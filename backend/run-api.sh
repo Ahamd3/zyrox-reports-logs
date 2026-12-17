@@ -1,5 +1,6 @@
 #!/usr/bin/env sh
 # Start the API on http://127.0.0.1:8000  (docs at /docs)
+# It listens on 0.0.0.0, so a phone on the same Wi-Fi can reach it too.
 # Same steps as run-api.bat, with the same fail-fast checks.
 set -e
 cd "$(dirname "$0")"
@@ -28,6 +29,7 @@ echo "Preparing the database..."
 
 echo
 echo "API ready:  http://127.0.0.1:8000      docs: http://127.0.0.1:8000/docs"
+echo "On the local network it answers on port 8000 of this machine's address too."
 echo "Leave this terminal open. Press Ctrl+C to stop the API."
 echo
-exec "$PY" -m uvicorn app.main:app --reload --port 8000
+exec "$PY" -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000

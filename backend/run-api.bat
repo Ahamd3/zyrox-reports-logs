@@ -1,6 +1,7 @@
 @echo off
 REM ---------------------------------------------------------------------------
 REM Start the API on http://127.0.0.1:8000  (docs at /docs)
+REM It listens on 0.0.0.0, so a phone on the same Wi-Fi can reach it too.
 REM
 REM Works from any current directory and from paths with spaces. Every step is
 REM checked: if one fails the window stays open with the reason instead of
@@ -44,9 +45,10 @@ if errorlevel 1 goto :failed
 
 echo.
 echo API ready:  http://127.0.0.1:8000      docs: http://127.0.0.1:8000/docs
+echo On the local network it answers on port 8000 of this machine's address too.
 echo Leave this window open. Press Ctrl+C to stop the API.
 echo.
-"%PY%" -m uvicorn app.main:app --reload --port 8000
+"%PY%" -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 if errorlevel 1 goto :failed
 goto :eof
 

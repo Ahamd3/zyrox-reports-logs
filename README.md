@@ -49,6 +49,27 @@ npm run dev
 
 ---
 
+### تشغيل الصفحة من الموبايل (نفس الواي فاي)
+
+دبل كليك على `dev-lan.cmd` بدل `dev.cmd`. الشباك هيطبع عنوان اللاب على الشبكة
+ولينك الموبايل، مثال `http://192.168.1.23:5173` - افتح اللينك ده من الموبايل.
+
+- الموبايل واللاب لازم يكونوا على نفس شبكة الواي فاي (مش شبكة الضيوف).
+- أول مرة بس: ويندوز هيسأل عن الفايروول لـ Node.js و Python. علّم على **Private networks** واضغط Allow. لو قفلت الرسالة، الموبايل مش هيوصل للاب.
+- لو العنوان اللي طبعه اللينك مش صح: اكتب `ipconfig` في CMD، وخد `IPv4 Address` اللي تحت كارت الواي فاي، وافتح `http://العنوان:5173` من الموبايل.
+- `dev.cmd` فضل زي ما هو للشغل على اللاب لوحده.
+
+الفرونت بيسمع على كل الشبكات (بورت 5173)، والـAPI على `0.0.0.0:8000`، والصفحة
+بتنادي نفس العنوان اللي اتفتحت منه على بورت 8000 - يعني موبايل فاتح
+`192.168.1.23:5173` بينادي `192.168.1.23:8000` لوحده.
+
+الـAPI بيقبل أي أوريجن على شبكة محلية (`192.168.x.x` و `10.x.x.x` و `172.16-31.x.x`)
+غير الـlocalhost، عشان طلبات الموبايل تعدي الـCORS. ده إعداد ديمو لفريق شغال على
+شبكة واحدة، مش إعداد نشر: قبل ما الـAPI يبقى متاح من نت حقيقي، اقفل
+`CORS_ORIGINS` و `CORS_ORIGIN_REGEX` على الأوريجنز بتاعتكم بس.
+
+---
+
 ## 2. تشغيل الصفحة من VS Code
 
 بعد ما تفتح فولدر المشروع في VS Code (`File -> Open Folder`):
@@ -86,9 +107,11 @@ process on port 8000 for its data.
 
 **What was actually run:** the macOS/Linux path (`dev.sh`, `run-api.sh`, the
 readiness script, `npm run dev`, the browser) was executed end to end on Linux.
-The two Windows files (`dev.cmd`, `run-api.bat`) were written to avoid the usual
-traps and reviewed statically, but no Windows machine was available here, so they
-have not been executed. They are plain `cmd` scripts with quoted paths
+The Windows files (`dev.cmd`, `dev-lan.cmd`, `run-api.bat`) were written to avoid the
+usual traps and reviewed statically, but no Windows machine was available here, so they
+have not been executed. Their Linux twins (`dev.sh`, `dev-lan.sh`, `run-api.sh`) were
+run end to end, including the LAN address: the API answered on the machine's own LAN
+address, Vite served the page there, and the page's API calls went to that address. They are plain `cmd` scripts with quoted paths
 (`start /D "..."`), `npm.cmd` instead of `npm`, an explicit
 `\.venv\Scripts\python.exe` instead of a bare `pip`/`uvicorn`, and a check after
 every step that stops with the reason instead of continuing. If one still fails
@@ -130,7 +153,30 @@ npm run dev
 - Production build: `npm run build`, then `npm run preview`
 - Type check only: `npm run typecheck`
 
-CORS is already open for ports 5173 and 4173 in `backend/.env` -> `CORS_ORIGINS`.
+### Open it from your phone (same Wi-Fi)
+
+Double-click `dev-lan.cmd` instead of `dev.cmd`. It prints this machine's address on
+the network and the exact phone link (e.g. `http://192.168.1.23:5173`), then opens that
+same link on the laptop so you can see it work before handing it to the phone.
+
+- Phone and laptop on the same Wi-Fi, not a guest network.
+- First time only: Windows Defender Firewall asks about Node.js and Python. Tick
+  **Private networks** and click Allow. If you dismissed it, the phone cannot reach
+  the laptop until you allow it in the firewall settings.
+- If the printed address is wrong, run `ipconfig`, take the `IPv4 Address` of the Wi-Fi
+  adapter, and open `http://<that address>:5173` on the phone.
+
+How it is wired: Vite listens on every interface (`server.host: true`, port 5173), the
+API listens on `0.0.0.0:8000`, and the page calls the host it was opened from on port
+8000 (`frontend/src/api/resolveApiUrl.ts`). A phone on `192.168.1.23:5173` therefore
+calls `192.168.1.23:8000` with no configuration. `VITE_API_URL`, when set, still wins -
+except a `127.0.0.1` value viewed from another device, which can never work there.
+
+CORS: `backend/.env` -> `CORS_ORIGINS` covers localhost on 5173 and 4173, and
+`CORS_ORIGIN_REGEX` (`backend/app/config.py`) additionally accepts any origin on a
+private LAN range (`192.168.x.x`, `10.x.x.x`, `172.16-31.x.x`). That is a demo setting
+for one team on one network, not a deployment setting: restrict both before the API is
+reachable from a real network.
 
 ---
 

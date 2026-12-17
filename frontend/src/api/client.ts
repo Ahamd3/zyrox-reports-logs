@@ -14,8 +14,11 @@ import type {
   RunResult,
   ScheduledReport,
 } from './types'
+import { resolveApiUrl } from './resolveApiUrl'
 
-export const API_URL = import.meta.env.VITE_API_URL ?? 'http://127.0.0.1:8000'
+// VITE_API_URL wins when set; otherwise the host the page was opened from, so a
+// phone on the Wi-Fi calls the laptop's API instead of its own 127.0.0.1.
+export const API_URL = resolveApiUrl(import.meta.env.VITE_API_URL, window.location)
 
 export const api = axios.create({ baseURL: API_URL, timeout: 20000 })
 

@@ -69,6 +69,19 @@ class Settings:
             "http://127.0.0.1:4173",
         ),
     )
+    # Origins on the local network (a phone or a teammate's machine on the same
+    # Wi-Fi) are allowed by pattern, so LAN mode works without editing .env on
+    # every machine. Demo setting: it trusts every device on that network, so
+    # tighten it (or empty it) before the API is exposed beyond it.
+    cors_origin_regex: str = os.getenv(
+        "CORS_ORIGIN_REGEX",
+        r"^https?://("
+        r"localhost|127\.0\.0\.1|\[::1\]"
+        r"|10\.\d{1,3}\.\d{1,3}\.\d{1,3}"
+        r"|192\.168\.\d{1,3}\.\d{1,3}"
+        r"|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}"
+        r")(?::\d{1,5})?$",
+    )
 
     mail_transport: str = os.getenv("MAIL_TRANSPORT", "outbox").strip().lower()
     mail_from: str = os.getenv("MAIL_FROM", "reports@zyrox.local")
